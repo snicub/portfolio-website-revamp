@@ -1,12 +1,16 @@
 "use client";
 
-import React, { memo, useState } from "react";
+import React, { memo, useCallback, useRef, useState } from "react";
 import { animate, createTimeline, onScroll, utils } from "animejs";
 import Lightbox from "./Lightbox";
 import { responsive } from "@/lib/imageManifest";
 import { DUR, EASE, drift, enterView, passThrough, useAnimeScope } from "@/lib/motion";
 
-const COLLAGE_SIZES = "(max-width: 640px) 90vw, 300px";
+// Tracks `.collage` in globals.css: two columns to 720px (46vw - 4px is one
+// column after the 4vw page gutters and the 8px gap), then auto-fill 230px+
+// columns — still two (wide) ones to 777px, three or more beyond.
+const COLLAGE_SIZES =
+  "(max-width: 720px) calc(46vw - 4px), (max-width: 777px) 350px, 300px";
 
 interface CollageProps {
   plpImages: { src: string }[] | undefined;
@@ -19,14 +23,15 @@ interface CollageProps {
 const CollageImage: React.FC<{
   src: string;
   alt: string;
-  onClick: () => void;
+  onClick: (trigger: HTMLButtonElement) => void;
 }> = memo(({ src, alt, onClick }) => {
   return (
     <button
       type="button"
       className="collage__item"
-      onClick={onClick}
+      onClick={(e) => onClick(e.currentTarget)}
       data-cursor="open"
+      aria-haspopup="dialog"
       aria-label={`Open ${alt} full screen`}
     >
       {/* Curtain only — see the note on the hero in PLPContent. */}
@@ -35,8 +40,12 @@ const CollageImage: React.FC<{
           {...responsive(src, COLLAGE_SIZES)}
           alt={alt}
           // Lazy, all of them: the hero above is the page's LCP, and eager
-          // collage frames only competed with it for the first bytes.
+          // collage frames only competed with it for the first bytes. On a
+          // phone the first rows sit inside the browser's lazy-load margin,
+          // so they start fetching immediately anyway; low priority is what
+          // keeps them behind the hero.
           loading="lazy"
+          fetchPriority="low"
           decoding="async"
         />
         <div className="frame__curtain" aria-hidden="true" />
@@ -49,6 +58,17 @@ CollageImage.displayName = "CollageImage";
 
 const Collage: React.FC<CollageProps> = ({ plpImages, imageAlt }) => {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  // The button that opened the viewer. Not document.activeElement: Safari does
+  // not focus a button on click, so by then it would just be <body>.
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+
+  const closeLightbox = useCallback(() => {
+    setSelectedIndex(null);
+    // The viewer has already closed its dialog by now, so the page is no
+    // longer inert and this lands. preventScroll: the page is where it was.
+    triggerRef.current?.focus({ preventScroll: true });
+    triggerRef.current = null;
+  }, []);
 
   // Same two-observer pattern as the home grid, so the whole site reveals
   // photographs the same way: a curtain wipes, then the frame keeps drifting.
@@ -89,7 +109,10 @@ const Collage: React.FC<CollageProps> = ({ plpImages, imageAlt }) => {
             key={image.src}
             src={image.src}
             alt={`${imageAlt} — photo ${index + 1} of ${plpImages.length}`}
-            onClick={() => setSelectedIndex(index)}
+            onClick={(trigger) => {
+              triggerRef.current = trigger;
+              setSelectedIndex(index);
+            }}
           />
         ))}
       </div>
@@ -98,7 +121,7 @@ const Collage: React.FC<CollageProps> = ({ plpImages, imageAlt }) => {
           images={plpImages}
           initialIndex={selectedIndex}
           imageAlt={imageAlt}
-          onClose={() => setSelectedIndex(null)}
+          onClose={closeLightbox}
         />
       )}
     </>

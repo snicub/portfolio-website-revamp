@@ -14,8 +14,11 @@
   /* ---- palette: warm paper, deep ink, one violet ---- */
   --ink: #121211;
   --ink-80: rgba(18, 18, 17, 0.8);
-  --ink-60: rgba(18, 18, 17, 0.6);
   --ink-40: rgba(18, 18, 17, 0.4);
+  /* Text tones are set by contrast on --paper, not by eye: 0.6 / 0.4 ink came
+     out at 4.7:1 and 2.6:1, too faint for 11–13px mono under the grain. */
+  --ink-muted: rgba(18, 18, 17, 0.72); /* 7.1:1 — secondary text */
+  --ink-faint: rgba(18, 18, 17, 0.62); /* 5.0:1 — tertiary labels */
   --ink-15: rgba(18, 18, 17, 0.15);
   --paper: #f1f0ea;
   --paper-raised: #fbfaf6;
@@ -144,7 +147,7 @@ html.anime [data-stagger-child] > * {
   font-size: var(--step--1);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-60);
+  color: var(--ink-muted);
 }
 
 .display {
@@ -651,6 +654,33 @@ html.has-custom-cursor * {
   will-change: transform, opacity;
 }
 
+/* The first frame is visible from CSS alone. It is the LCP element, so it must
+   paint the moment it arrives rather than after React hydrates, and with no
+   JS or reduced motion it is the whole stage. Later slides start hidden and
+   are brought in by the slideshow. */
+.enter__stack picture:first-child .enter__slide {
+  opacity: 1;
+}
+
+/* The first frame's slow push-out, started as the veil lifts. Fill is
+   `backwards` on purpose: the end state is the resting style, so the
+   slideshow can take over the transform when it comes back round to it. */
+html.anime.enter-loaded .enter__stack picture:first-child .enter__slide {
+  animation: enter-settle var(--enter-settle, 5200ms) linear backwards;
+}
+
+@keyframes enter-settle {
+  from { transform: scale(1.09); }
+}
+
+/* Pause freezes this one; the slideshow's own drifts are paused in JS. The
+   `animation` shorthand above resets play-state, so this has to outrank it —
+   a bare `.enter.is-paused .enter__slide` loses on specificity and the hero
+   keeps drifting under a button that says "play". */
+html.anime .enter.is-paused .enter__stack picture:first-child .enter__slide {
+  animation-play-state: paused;
+}
+
 .enter__vignette {
   position: absolute;
   inset: 0;
@@ -662,8 +692,10 @@ html.has-custom-cursor * {
     radial-gradient(120% 90% at 50% 45%, rgba(10, 10, 9, 0) 42%, rgba(10, 10, 9, 0.5) 100%);
 }
 
-/* Ink curtain covering the first paint; anime.js lifts it once the hero
-   photo has decoded. Invisible unless motion is on. */
+/* Ink curtain covering the first paint. It lifts on a CSS keyframe once the
+   hero photo is in (`enter-loaded`: set by the boot script in page.tsx, or by
+   the component on a client-side visit) rather than on anime.js, which would
+   keep the LCP image behind it until hydration. Invisible unless motion is on. */
 .enter__veil {
   position: absolute;
   inset: 0;
@@ -675,6 +707,20 @@ html.has-custom-cursor * {
 
 html.anime .enter__veil {
   opacity: 1;
+}
+
+/* The easing is EASE.expo (outExpo) as a bezier, and the durations are
+   DUR.cinematic and the return-visit length, passed in on .enter. */
+html.anime.enter-loaded .enter__veil {
+  animation: enter-veil-lift var(--enter-veil, 1500ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+html.anime.enter-seen.enter-loaded .enter__veil {
+  animation-duration: var(--enter-veil-return, 300ms);
+}
+
+@keyframes enter-veil-lift {
+  to { opacity: 0; }
 }
 
 /* The overlay sits above the veil, so its fading copy must start hidden too
@@ -690,7 +736,7 @@ html.anime .enter__fade {
   display: grid;
   /* Explicit single column: every row spans the full width. */
   grid-template-columns: 1fr;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto 1fr auto auto;
   will-change: transform;
 }
 
@@ -719,19 +765,111 @@ html.anime .enter__fade {
   white-space: nowrap;
 }
 
+/* Without motion there is one frame, so a "01 / 14" readout would lie. */
+html:not(.anime) .enter__counter {
+  display: none;
+}
+
 .enter__cta {
   place-self: center;
-  background: none;
-  border: 0;
+  position: relative;
+  isolation: isolate;
   padding: 0.2em 0.4em;
   cursor: pointer;
   color: var(--paper-raised);
+  text-decoration: none;
   font-family: var(--display);
   font-weight: 700;
   font-size: var(--step-3);
   letter-spacing: 0.04em;
   line-height: 1;
-  text-shadow: 0 2px 40px rgba(10, 10, 9, 0.45);
+}
+
+/* Legibility over bright frames. This used to be a text-shadow, which the
+   per-word `overflow: clip` wrappers of the letter split cut into dark
+   rectangles; a pseudo-element on the link itself sits outside them. */
+.enter__cta::before {
+  content: "";
+  position: absolute;
+  inset: -0.9em -1.4em;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgba(10, 10, 9, 0.5),
+    rgba(10, 10, 9, 0.28) 55%,
+    rgba(10, 10, 9, 0)
+  );
+  opacity: var(--scrim, 1);
+}
+
+/* Unlit until the intro brings it up with the letters. */
+html.anime .enter__cta {
+  --scrim: 0;
+}
+
+/* Gallery, about, and the pause control. The links are real and visible: the
+   stage has no other way off it for crawlers or without JS. Classed `mono`
+   on the row so the buttons and links inherit one type setting. */
+.enter__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 var(--gutter) 14px;
+  color: rgba(251, 250, 246, 0.9);
+}
+
+/* Not tied to `.anime`, so the links are on the page even if the intro
+   script never runs; the delay just lets the photo lead. */
+html.anime .enter__controls {
+  animation: enter-controls-in 620ms cubic-bezier(0.16, 1, 0.3, 1) 900ms backwards;
+}
+
+html.anime.enter-seen .enter__controls {
+  animation-delay: 150ms;
+}
+
+@keyframes enter-controls-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+.enter__nav {
+  display: flex;
+  gap: clamp(16px, 3vw, 28px);
+}
+
+/* A <button> does not inherit these from its parent on its own. */
+.enter__link {
+  text-transform: inherit;
+  letter-spacing: inherit;
+}
+
+/* The hover highlight is pale, so the label flips dark with it. */
+@media (hover: hover) and (pointer: fine) {
+  .enter__link:hover,
+  .enter__link:focus-visible {
+    color: var(--ink);
+  }
+}
+
+/* Nothing moves without motion, so there is nothing to pause. */
+html:not(.anime) .enter__pause {
+  display: none;
+}
+
+/* --accent is ~2.7:1 on the ink stage; the ring has to be the light token. */
+.enter :focus-visible {
+  outline-color: var(--paper-raised);
+}
+
+@media (max-width: 720px) {
+  /* 14px of text is not a tap target: pad the hit area out and pull the
+     height back with margin, as the navbar does. */
+  .enter__link {
+    padding-block: 14px;
+    margin-block: -14px;
+  }
 }
 
 .enter__ticker {
@@ -797,7 +935,7 @@ html.anime .enter__fade {
   font-family: var(--sans);
   font-size: var(--step-1);
   line-height: 1.45;
-  color: var(--ink-60);
+  color: var(--ink-muted);
 }
 
 .masthead__rule {
@@ -867,7 +1005,7 @@ html.anime .masthead__rule {
 }
 
 .gallery-card__index {
-  color: var(--ink-40);
+  color: var(--ink-faint);
   font-variant-numeric: tabular-nums;
 }
 
@@ -895,7 +1033,7 @@ html.anime .masthead__rule {
   font-size: var(--step--1);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-40);
+  color: var(--ink-faint);
 }
 
 /* Three columns on desktop so the offset middle column reads as a rhythm
@@ -989,31 +1127,111 @@ html.anime .masthead__rule {
    ========================================================================== */
 
 .lightbox {
+  /* The box a photograph is fitted into: width and height are tracked
+     separately so the figure can size itself from the photo's own aspect
+     ratio, before a single byte of the image has arrived. */
+  --fit-w: min(1200px, calc(100vw - 140px));
+  --fit-h: calc(100svh - 140px);
+
+  /* <dialog> ships with margins, a border, padding and a fit-content size.
+     This is a full-screen surface, not a box, so all of that goes. It sits in
+     the top layer, which is why there is no z-index here. */
   position: fixed;
   inset: 0;
-  z-index: var(--z-overlay);
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
   background: #0b0b0a;
-  display: grid;
-  place-items: center;
+  color: var(--paper-raised);
+  /* A fling at the end of the viewer must not chain into the page behind it. */
+  overscroll-behavior: contain;
+  /* Pinch-zoom stays; panning does not, because a one-finger drag is the
+     swipe gesture and the browser must not claim it first. Buttons narrow
+     this further on their own (`manipulation`), so it only governs the photo
+     and the backdrop. */
+  touch-action: pinch-zoom;
+}
+
+/* Under the motion gate the dialog itself is the animated scrim, so the
+   native backdrop must not snap to black ahead of the fade. Without it
+   nothing fades, and the backdrop is simply the same black. */
+.lightbox::backdrop {
+  background: #0b0b0a;
 }
 
 html.anime .lightbox {
   opacity: 0;
 }
 
-.lightbox__figure {
-  margin: 0;
-  display: flex;
-  max-width: min(1200px, calc(100vw - 140px));
+html.anime .lightbox::backdrop {
+  background: transparent;
 }
 
-.lightbox__figure img {
-  max-width: 100%;
-  max-height: calc(100svh - 140px);
-  width: auto;
-  height: auto;
+/* --accent on this black is about 2.7:1; the light token clears 15:1. */
+.lightbox :focus-visible {
+  outline-color: var(--paper-raised);
+}
+
+/* The click-to-close target is a layer of its own, behind the photo. The
+   custom cursor labels whatever [data-cursor] is nearest, so putting "close"
+   on a parent of the photo would label the photo too — and clicking it does
+   nothing. */
+.lightbox__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+/* Lets backdrop clicks fall through to the scrim; only the photo takes
+   pointer events back. Anime.js and the swipe handler move this element. */
+.lightbox__stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+/* Sized from the manifest's dimensions (--ar, --nw), so the box is correct
+   from the first frame; both photos of a swap share one grid cell. */
+.lightbox__figure {
+  grid-area: 1 / 1;
+  position: relative;
+  margin: 0;
+  pointer-events: auto;
+  aspect-ratio: var(--ar, 1);
+  /* Capped at the file's own width: a small original is not blown up. */
+  width: min(
+    var(--fit-w),
+    calc(var(--fit-h) * var(--ar, 1)),
+    calc(var(--nw, 4096) * 1px)
+  );
+}
+
+.lightbox__thumb,
+.lightbox__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  /* No iOS save-image sheet on a long press. */
+  -webkit-touch-callout: none;
+}
+
+/* Hidden until it has loaded, so an in-flight image can't paint alt text or
+   a partial frame over the thumbnail beneath it. */
+.lightbox__img {
+  opacity: 0;
 }
 
 .lightbox__btn {
@@ -1026,6 +1244,9 @@ html.anime .lightbox {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 12px 16px;
+  min-width: 44px;
+  min-height: 44px;
+  z-index: 2;
 }
 
 .lightbox__close {
@@ -1054,10 +1275,55 @@ html.anime .lightbox {
   bottom: 18px;
   left: 0;
   right: 0;
+  z-index: 2;
   margin: 0;
   text-align: center;
   color: rgba(251, 250, 246, 0.75);
   font-variant-numeric: tabular-nums;
+  /* A full-width strip: clicks on it should still reach the scrim. */
+  pointer-events: none;
+}
+
+/* A phone gives the photo the whole width and moves the arrows onto it: at
+   140px of margin a 390px screen was left with 250px of photograph. */
+@media (max-width: 720px) {
+  .lightbox {
+    --fit-w: calc(
+      100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)
+    );
+    --fit-h: calc(
+      100svh - 112px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+    );
+  }
+
+  /* Centred with auto margins rather than a translate, for the same reason as
+     above. A disc with a dark fill and a hairline so the glyph reads over
+     any photograph — no backdrop blur, which phones can't afford. */
+  .lightbox__arrow {
+    width: 48px;
+    height: 48px;
+    margin-block: auto;
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(11, 11, 10, 0.6);
+    box-shadow: inset 0 0 0 1px rgba(251, 250, 246, 0.3);
+  }
+
+  .lightbox__arrow--prev { left: max(24px, env(safe-area-inset-left)); }
+  .lightbox__arrow--next { right: max(24px, env(safe-area-inset-right)); }
+}
+
+/* While the viewer is open the custom pointer is promoted into the top layer
+   (liftCursor in Lightbox.tsx) so it stays above the dialog. [popover] brings
+   a border, padding and scrolling the pointer never had. */
+.cursor-dot[popover],
+.cursor-ring[popover] {
+  padding: 0;
+  overflow: visible;
+}
+
+.cursor-dot[popover] {
+  border: 0;
 }
 
 /* ==========================================================================
@@ -1118,6 +1384,19 @@ html.anime .lightbox {
     gap: 4px;
   }
 
+  /* When both bars are present the right one is stacked exactly on top of the
+     left one. Opaque and hit-testable, it hid [ Back ] and swallowed its taps,
+     so it lends the left bar's band instead and only its own links catch input. */
+  .utility-bar--left ~ .utility-bar--right {
+    background: transparent;
+    border-top-color: transparent;
+    pointer-events: none;
+  }
+
+  .utility-bar--left ~ .utility-bar--right > * {
+    pointer-events: auto;
+  }
+
   /* The band is the background now, so the chips lose theirs — but keep the
      padding, which is what makes them a 44px thumb target. */
   .utility-bar .nav-link {
@@ -1157,7 +1436,7 @@ html.anime .timeline__row {
 
 .about__h {
   margin: 0 0 clamp(18px, 3vw, 32px);
-  color: var(--ink-40);
+  color: var(--ink-faint);
 }
 
 .about__contact {
@@ -1332,14 +1611,14 @@ html.anime .timeline__rail {
 
 .timeline__date {
   margin: 6px 0 0;
-  color: var(--ink-40);
+  color: var(--ink-faint);
 }
 
 .timeline__body {
   margin: 12px 0 0;
   max-width: 62ch;
   line-height: 1.65;
-  color: var(--ink-60);
+  color: var(--ink-muted);
 }
 
 .timeline__major {
@@ -1354,7 +1633,7 @@ html.anime .timeline__rail {
 
 .timeline__label {
   margin: 10px 0 0;
-  color: var(--ink-40);
+  color: var(--ink-faint);
 }
 
 /* ==========================================================================

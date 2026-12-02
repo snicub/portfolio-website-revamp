@@ -5,9 +5,12 @@ import Link from "next/link";
 import TextEffect from "./TextEffect";
 import { responsive } from "@/lib/imageManifest";
 
-// The grid is `minmax(300px, 1fr)` capped at 1440px, so ask for the thumbnail
-// and let large / high-DPR slots upgrade to the full image.
-const GALLERY_SIZES = "(max-width: 600px) calc(100vw - 32px), 380px";
+// Tracks `.gallery-grid` in globals.css. With the 4vw page gutters taken out:
+// one full-width column to 624px (92vw), two to 899px (~45vw), three after
+// (~29vw), where the 1440px page cap pins a card at 424px. A tablet or a
+// 2x desktop therefore lands on the mid variant instead of the 2048 original.
+const GALLERY_SIZES =
+  "(max-width: 624px) 92vw, (max-width: 899px) 45vw, (max-width: 1439px) 29vw, 424px";
 
 interface GalleryCardProps {
   slug: string;
@@ -44,7 +47,12 @@ function GalleryCard({
           ref={imgRef}
           {...responsive(imageSrc, GALLERY_SIZES)}
           alt={altText}
-          loading={index < 3 ? "eager" : "lazy"}
+          // Only the first card can be the page's LCP: on a phone the second
+          // starts below the fold, and on desktop the first row's cards tie on
+          // size so the first one wins. Eager-loading more just spends the
+          // first bytes on images nobody is waiting for.
+          loading={index === 0 ? "eager" : "lazy"}
+          fetchPriority={index === 0 ? "high" : undefined}
           decoding="async"
           onLoad={() => setLoaded(true)}
           onError={() => setLoaded(true)}

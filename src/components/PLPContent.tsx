@@ -4,6 +4,7 @@ import { animate, createTimeline, onScroll, stagger, utils } from "animejs";
 import Collage from "./Collage";
 import Bottombar from "./Bottombar";
 import Data, { type GalleryItem } from "@/lib/data";
+import { responsive } from "@/lib/imageManifest";
 import {
   DUR,
   EASE,
@@ -13,6 +14,11 @@ import {
   revealLines,
   useAnimeScope,
 } from "@/lib/motion";
+
+// Tracks `.plp__lead` in globals.css, with the 4vw page gutters taken out: the
+// hero fills the content width (92vw) below 860px, then takes 1.1 of 2.1
+// fractions of a two-column lead (~46vw) until the 1440px page cap pins it.
+const HERO_SIZES = "(max-width: 859px) 92vw, (max-width: 1439px) 46vw, 670px";
 
 interface PLPContentProps {
   item: GalleryItem;
@@ -97,13 +103,16 @@ export default function PLPContent({ item }: PLPContentProps) {
             reveal, and a highlight sweeping under it read as a second,
             competing animation on the same photograph. */}
         <div className="frame frame--parallax plp__hero">
+          {/* React turns an eager, non-low-priority <img> into a <link
+              rel="preload"> carrying this same srcSet and sizes, so the early
+              fetch and the <img> pick the same candidate — no second download. */}
           <img
             className="mainImage"
-            src={item.img}
+            {...responsive(item.img, HERO_SIZES, "mid")}
             alt={item.altText}
             loading="eager"
             decoding="async"
-            {...{ fetchPriority: "high" as const }}
+            fetchPriority="high"
           />
           <div className="frame__curtain" aria-hidden="true" />
         </div>
