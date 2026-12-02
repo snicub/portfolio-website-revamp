@@ -1,10 +1,12 @@
+import Data, { currentExperience } from "@/lib/data";
+import { IDENTITY, PROFILES } from "@/lib/identity";
 import { imageManifest } from "@/lib/imageManifest";
 
 /* ==========================================================================
    Site constants
    ========================================================================== */
 
-export const SITE_URL = "https://snicub.com";
+export const SITE_URL = `https://${IDENTITY.domain}`;
 export const SITE_NAME = "Daniel Han";
 export const DEFAULT_TITLE = "Daniel Han — Software Engineer";
 export const DEFAULT_DESCRIPTION =
@@ -42,6 +44,9 @@ export const ID = {
   website: `${SITE_URL}/#website`,
   nav: `${SITE_URL}/#navigation`,
   logo: `${SITE_URL}/#logo`,
+  // Minted on the employer's own origin, the way a site names its publisher,
+  // so any page that describes The New York Times can converge on one node.
+  nyt: "https://www.nytimes.com/#organization",
   gallery: `${SITE_URL}/home#collection`,
   page: (path: string) => `${abs(path)}#webpage`,
   breadcrumb: (path: string) => `${abs(path)}#breadcrumb`,
@@ -58,8 +63,9 @@ export const WEBSITE_REF = ref(ID.website);
    ========================================================================== */
 
 export const PERSON = {
-  name: "Daniel Han",
-  alternateName: "Dan Han",
+  name: IDENTITY.fullName,
+  /** Every other string a person might type to find him. */
+  alternateName: [IDENTITY.alternateName, IDENTITY.handle],
   jobTitle: "Software Engineer",
   worksFor: "The New York Times",
   alumniOf: "Rutgers University",
@@ -68,10 +74,10 @@ export const PERSON = {
   /** Profiles that identify the same person elsewhere. The single strongest
    *  signal for tying this site to a specific "Daniel Han" — there are many. */
   sameAs: [
-    "https://github.com/snicub",
-    "https://www.linkedin.com/in/danielhan17/",
-    "https://www.instagram.com/daniel.hannn/",
-    "https://www.youtube.com/@danhantbell",
+    PROFILES.github,
+    PROFILES.linkedin,
+    PROFILES.instagram,
+    PROFILES.youtube,
   ],
   knowsAbout: [
     "Software Engineering",
@@ -123,21 +129,66 @@ export function imageObject(args: {
 }
 
 /* ==========================================================================
+   Employment — read from data.ts, so the JSON-LD and the page cannot disagree
+   ========================================================================== */
+
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+/** "September 2026" → "2026-09". Throws rather than guessing: a wrong date in
+ *  structured data is worse than none, and this fails the build, not the page. */
+function isoMonth(label: string) {
+  const [month, year] = label.trim().split(" ");
+  const index = MONTHS.indexOf(month ?? "");
+  if (index === -1 || !/^\d{4}$/.test(year ?? "")) {
+    throw new Error(`seo.ts: cannot read a "Month YYYY" date from "${label}"`);
+  }
+  return `${year}-${String(index + 1).padStart(2, "0")}`;
+}
+
+/** The current role, with its start as a display string and as YYYY-MM. */
+export function currentRole() {
+  const role = currentExperience();
+  const since = role.date.split(" - ")[0] ?? "";
+  return { ...role, since, startDate: isoMonth(since) };
+}
+
+/* ==========================================================================
    Core entities — defined once, in the graph on every page
    ========================================================================== */
 
 export function personEntity() {
+  const current = currentRole();
+
   return {
     "@type": "Person",
     "@id": ID.person,
     name: PERSON.name,
-    alternateName: PERSON.alternateName,
+    alternateName: [...PERSON.alternateName],
+    // The handle is also the GitHub username — the identifier a developer
+    // directory or an answer engine can use to tell this Daniel Han apart.
+    identifier: {
+      "@type": "PropertyValue",
+      propertyID: "GitHub",
+      value: IDENTITY.handle,
+      url: PROFILES.github,
+    },
     url: SITE_URL,
     jobTitle: PERSON.jobTitle,
-    description:
-      "Software engineer based in New Jersey, currently at The New York Times.",
-    disambiguatingDescription:
-      "Software engineer at The New York Times, previously Nestle Nespresso; Rutgers University graduate in Computer Science and Korean; based in New Jersey.",
+    description: `Software engineer on the ${IDENTITY.team} team at ${current.title}, working in ${IDENTITY.workCity} and living in ${IDENTITY.homeRegion}.`,
+    disambiguatingDescription: `Software engineer at ${current.title} since ${current.since}, previously Nestle Nespresso; Rutgers University graduate in Computer Science and Korean; works in ${IDENTITY.workCity}, lives in ${IDENTITY.homeRegion}.`,
     email: `mailto:${PERSON.email}`,
     image: {
       "@type": "ImageObject",
@@ -148,11 +199,19 @@ export function personEntity() {
       height: 630,
       caption: OG_IMAGE_ALT,
     },
+    // Stays a plain Organization: that is the range schema.org and Google
+    // expect for `worksFor`. Dates ride on `hasOccupation` below instead.
     worksFor: {
       "@type": "Organization",
-      name: "The New York Times",
+      "@id": ID.nyt,
+      name: current.title,
       url: "https://www.nytimes.com/",
       sameAs: "https://en.wikipedia.org/wiki/The_New_York_Times",
+      department: {
+        "@type": "Organization",
+        name: "New York Times Games",
+        url: "https://www.nytimes.com/games",
+      },
     },
     alumniOf: {
       "@type": "CollegeOrUniversity",
@@ -180,18 +239,24 @@ export function personEntity() {
         },
       },
     ],
+    // schema.org's own guidance on `hasOccupation` is to wrap the Occupation
+    // in a Role when dates matter. No endDate: the role is open-ended.
     hasOccupation: [
       {
-        "@type": "Occupation",
-        name: "Software Engineer",
-        description:
-          "Building New York Times Games.",
-        occupationLocation: {
-          "@type": "City",
-          name: "New York City",
-          sameAs: "https://en.wikipedia.org/wiki/New_York_City",
+        "@type": "Role",
+        roleName: current.position,
+        startDate: current.startDate,
+        hasOccupation: {
+          "@type": "Occupation",
+          name: current.position,
+          description: current.description,
+          occupationLocation: {
+            "@type": "City",
+            name: IDENTITY.workCity,
+            sameAs: "https://en.wikipedia.org/wiki/New_York_City",
+          },
+          skills: [...PERSON.knowsAbout],
         },
-        skills: [...PERSON.knowsAbout],
       },
     ],
     homeLocation: {
@@ -443,6 +508,7 @@ export function aboutGraph(args: {
       crumbs,
       speakableSelectors: [
         ".masthead__lede",
+        ".about__glance",
         ".about__block h2",
         ".timeline__title",
       ],
@@ -462,9 +528,7 @@ export function aboutGraph(args: {
           "@type": "EmployeeRole",
           roleName: exp.position,
           description: exp.description,
-          ...(exp.date === "Present"
-            ? {}
-            : { name: `${exp.position}, ${exp.title} (${exp.date})` }),
+          name: `${exp.position}, ${exp.title} (${exp.date})`,
         })),
       },
     }),

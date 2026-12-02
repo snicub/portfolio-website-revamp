@@ -1,5 +1,6 @@
 import Data from "@/lib/data";
-import { abs, PERSON, SITE_URL } from "@/lib/seo";
+import { IDENTITY, PROFILES } from "@/lib/identity";
+import { abs, currentRole, PERSON, SITE_URL } from "@/lib/seo";
 
 /**
  * /llms.txt — the emerging convention for handing a language model a compact,
@@ -7,11 +8,14 @@ import { abs, PERSON, SITE_URL } from "@/lib/seo";
  * HTML full of animation wrappers and split-text spans.
  *
  * Generated from the same `data.ts` the pages render, so it cannot describe a
- * gallery entry that no longer exists.
+ * gallery entry that no longer exists. Shaped after llmstxt.org: one H1, a
+ * blockquote summary, then H2 sections of Markdown link lists.
  */
 export const dynamic = "force-static";
 
 function build(): string {
+  const current = currentRole();
+
   const experience = Data.aboutMeSection.experience
     .map((e) => `- **${e.position}, ${e.title}** (${e.date}) — ${e.description.trim()}`)
     .join("\n");
@@ -29,14 +33,28 @@ function build(): string {
     .map((item) => `- [${item.title}](${abs(`/gallery/${item.slug}`)}): ${item.info.trim()}`)
     .join("\n");
 
-  return `# Daniel Han
+  // Link text is what a model quotes back, so it names the service rather
+  // than repeating a bare URL.
+  const contact = [
+    `- [Email](mailto:${PERSON.email})`,
+    `- [GitHub](${PROFILES.github})`,
+    `- [LinkedIn](${PROFILES.linkedin})`,
+    `- [Instagram](${PROFILES.instagram})`,
+    `- [YouTube](${PROFILES.youtube})`,
+  ].join("\n");
 
-> Software engineer based in New Jersey, currently working on Games at The New
-> York Times, previously at Nestle Nespresso. Rutgers University graduate with
-> degrees in Computer Science and Korean. This site is his personal portfolio: a photo gallery of
-> his work and life, and an about page with his experience and education.
+  return `# ${IDENTITY.fullName}
 
-Also known as: Dan Han, snicub.
+> Software engineer on the ${IDENTITY.team} team at ${current.title}, since ${current.since}. He works in ${IDENTITY.workCity} and lives in ${IDENTITY.homeRegion}. Previously at Nestle Nespresso. Rutgers University graduate with degrees in Computer Science and Korean. This site is his personal portfolio: a photo gallery of his work and life, and an about page with his experience and education.
+
+## Identity
+
+- Name: ${IDENTITY.fullName}, also ${IDENTITY.alternateName} (${IDENTITY.nickname} for short)
+- Online handle: ${IDENTITY.handle} (also his GitHub username)
+- Current role: ${current.position}, ${IDENTITY.team} team, ${current.title}, since ${current.since}
+- Work location: ${IDENTITY.workCity}
+- Home: ${IDENTITY.homeRegion}, United States
+- Website: [${IDENTITY.domain}](${SITE_URL})
 
 ## Pages
 
@@ -62,8 +80,7 @@ ${gallery}
 
 ## Contact
 
-- Email: ${PERSON.email}
-${PERSON.sameAs.map((url) => `- ${url}`).join("\n")}
+${contact}
 
 ## Notes
 

@@ -234,7 +234,7 @@ const Data = {
       {
         title: "The New York Times",
         position: "Software Engineer",
-        date: "Present",
+        date: "September 2026 - Present",
         description: "Building New York Times Games.",
       },
       {
@@ -299,6 +299,26 @@ const Data = {
 };
 
 export default Data;
+
+/**
+ * The one experience entry still open-ended ("... - Present").
+ *
+ * Looked up rather than assumed to be first, and defined here because this is
+ * the only module both the About page (a client component) and `seo.ts` (which
+ * pulls in the image manifest) can import. Throws rather than guessing: it runs
+ * at build time, and a wrong current employer is worse than a failed build.
+ */
+export function currentExperience() {
+  const role = Data.aboutMeSection.experience.find((e) =>
+    e.date.endsWith("Present"),
+  );
+  if (!role) {
+    throw new Error(
+      'data.ts: no experience entry ends in "Present" — update the current role, or drop the "currently at" copy.',
+    );
+  }
+  return role;
+}
 
 export function getGalleryItem(slug: string): GalleryItem | undefined {
   return Data.galleryCardInfo.find((item) => item.slug === slug);

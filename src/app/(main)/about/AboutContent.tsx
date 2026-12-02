@@ -2,7 +2,8 @@
 
 import { type CSSProperties } from "react";
 import { animate, createTimeline, onScroll, spring, stagger, utils } from "animejs";
-import Data from "@/lib/data";
+import Data, { currentExperience } from "@/lib/data";
+import { IDENTITY, PROFILES } from "@/lib/identity";
 import AboutBottomBar from "@/components/AboutBottomBar";
 import {
   DUR,
@@ -19,6 +20,40 @@ import {
 
 const LEDE =
   "Software engineer in New Jersey, currently at The New York Times. Rutgers, Computer Science and Korean. Before that, the line at Taco Bell.";
+
+// Built from data.ts rather than typed out, so the sentences a person or an
+// answer engine quotes from this page can never disagree with the timeline
+// below them. The current role is looked up the same way seo.ts finds it, and
+// the entries after it are newest first, as the timeline renders them. One
+// plain string, not JSX interpolation: React would split it into text nodes
+// separated by comment markers in the server HTML.
+const { experience, education } = Data.aboutMeSection;
+const current = currentExperience();
+const [previous, internship] = experience.filter((e) => e !== current);
+const [school] = education;
+
+const lower = (s: string) => s.toLowerCase();
+const range = (date: string) => date.replace(" - ", " to ");
+const majors = Object.values(school.majors)
+  .map((m) => m.title)
+  .join(" and ");
+
+const GLANCE = [
+  `I'm ${IDENTITY.fullName} — ${IDENTITY.nickname}, or ${IDENTITY.handle} online.`,
+  `I'm a ${lower(current.position)} on the ${IDENTITY.team} team at ${current.title}, where I started in ${current.date.split(" - ")[0]}.`,
+  `I work in ${IDENTITY.workCity} and live in ${IDENTITY.homeRegion}.`,
+  `Before that I was a ${lower(previous.position)} at ${previous.title} from ${range(previous.date)}, and I interned at ${internship.title} in ${internship.date.match(/\d{4}/)?.[0]}.`,
+  `I studied ${majors} at ${school.title} from ${range(school.date)}.`,
+  `${IDENTITY.domain} is my personal site.`,
+].join(" ");
+
+// The handle is the visible label; the URLs are shared with the JSON-LD so
+// the page and the structured data point at the same profiles.
+const PROFILE_LINKS = [
+  { label: `GitHub — ${IDENTITY.handle}`, href: PROFILES.github },
+  { label: "LinkedIn — danielhan17", href: PROFILES.linkedin },
+  { label: "YouTube — @danhantbell", href: PROFILES.youtube },
+] as const;
 
 // The logos stand on the faces of a drum, so the set never has to be
 // repeated to keep the band full — a cylinder is already a loop.
@@ -167,19 +202,29 @@ export default function AboutContent() {
         </header>
       </div>
 
+      {/* Plain sentences on purpose — the passage an answer engine lifts when
+          asked who Daniel Han is. Not split or scrambled by the type motion. */}
+      <section className="about__block" data-reveal-scroll>
+        <h2 className="about__h mono">At a glance</h2>
+        <p className="timeline__body about__glance">{GLANCE}</p>
+      </section>
+
       <section className="about__block" data-reveal-scroll>
         <h2 className="about__h mono">Contact</h2>
         <ul className="about__contact">
-          <li>
-            <a
-              href="https://www.youtube.com/@danhantbell"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="nav-link hover-highlight"
-            >
-              YouTube — @danhantbell
-            </a>
-          </li>
+          {PROFILE_LINKS.map((link) => (
+            <li key={link.href}>
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="nav-link hover-highlight"
+              >
+                {link.label}
+                <span className="sr-only"> (opens in new tab)</span>
+              </a>
+            </li>
+          ))}
           <li>
             <a
               href={`mailto:${Data.aboutMeSection.contact.email}`}

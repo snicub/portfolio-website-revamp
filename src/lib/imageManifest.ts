@@ -6,101 +6,125 @@ export interface ResponsiveImage {
   w: number;
   /** intrinsic height of the full (capped) image */
   h: number;
-  /** path to the small grid thumbnail */
+  /** small grid thumbnail, long edge <= 768 */
   thumb: string;
   thumbW: number;
   thumbH: number;
+  /** mid-size variant, width <= 1200; the full image itself when that is already no wider */
+  mid: string;
+  midW: number;
+  midH: number;
 }
 
 export const imageManifest: Record<string, ResponsiveImage> = {
-  "/images/gallery/dough.webp": {"w":1476,"h":2048,"thumb":"/images/gallery/dough-thumb.webp","thumbW":554,"thumbH":768},
-  "/images/gallery/frisbee.webp": {"w":2048,"h":1365,"thumb":"/images/gallery/frisbee-thumb.webp","thumbW":768,"thumbH":512},
-  "/images/gallery/steak.webp": {"w":1452,"h":1972,"thumb":"/images/gallery/steak-thumb.webp","thumbW":565,"thumbH":768},
-  "/images/gallery/tbell.webp": {"w":1926,"h":2048,"thumb":"/images/gallery/tbell-thumb.webp","thumbW":722,"thumbH":768},
-  "/images/gallery/twon.webp": {"w":2048,"h":1536,"thumb":"/images/gallery/twon-thumb.webp","thumbW":768,"thumbH":576},
-  "/images/plp/cooking/bak1.webp": {"w":1536,"h":2048,"thumb":"/images/plp/cooking/bak1-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/cooking/bowl.webp": {"w":1536,"h":2048,"thumb":"/images/plp/cooking/bowl-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/cooking/bowl2.webp": {"w":1536,"h":2048,"thumb":"/images/plp/cooking/bowl2-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/cooking/bowl3.webp": {"w":1536,"h":2048,"thumb":"/images/plp/cooking/bowl3-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/cooking/food4.webp": {"w":1885,"h":2048,"thumb":"/images/plp/cooking/food4-thumb.webp","thumbW":707,"thumbH":768},
-  "/images/plp/cooking/noodle.webp": {"w":2048,"h":2028,"thumb":"/images/plp/cooking/noodle-thumb.webp","thumbW":768,"thumbH":760},
-  "/images/plp/cooking/rolls.webp": {"w":2048,"h":1536,"thumb":"/images/plp/cooking/rolls-thumb.webp","thumbW":768,"thumbH":576},
-  "/images/plp/cooking/soup.webp": {"w":1939,"h":2048,"thumb":"/images/plp/cooking/soup-thumb.webp","thumbW":727,"thumbH":768},
-  "/images/plp/cooking/sushi.webp": {"w":1536,"h":2048,"thumb":"/images/plp/cooking/sushi-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/fam/DanGrampFam.webp": {"w":2048,"h":1536,"thumb":"/images/plp/fam/DanGrampFam-thumb.webp","thumbW":768,"thumbH":576},
-  "/images/plp/fam/danFamEat.webp": {"w":2048,"h":1536,"thumb":"/images/plp/fam/danFamEat-thumb.webp","thumbW":768,"thumbH":576},
-  "/images/plp/fam/fam12.webp": {"w":2048,"h":946,"thumb":"/images/plp/fam/fam12-thumb.webp","thumbW":768,"thumbH":355},
-  "/images/plp/fam/fam3.webp": {"w":1080,"h":1440,"thumb":"/images/plp/fam/fam3-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/fam/fam4.webp": {"w":1200,"h":554,"thumb":"/images/plp/fam/fam4-thumb.webp","thumbW":768,"thumbH":355},
-  "/images/plp/fam/fam5.webp": {"w":1440,"h":1080,"thumb":"/images/plp/fam/fam5-thumb.webp","thumbW":768,"thumbH":576},
-  "/images/plp/fam/fam7.webp": {"w":640,"h":480,"thumb":"/images/plp/fam/fam7-thumb.webp","thumbW":640,"thumbH":480},
-  "/images/plp/fam/fam8.webp": {"w":2048,"h":1536,"thumb":"/images/plp/fam/fam8-thumb.webp","thumbW":768,"thumbH":576},
-  "/images/plp/fam/fam9.webp": {"w":1536,"h":2048,"thumb":"/images/plp/fam/fam9-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/fam/lucas.webp": {"w":1536,"h":2048,"thumb":"/images/plp/fam/lucas-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/fam/lucas2.webp": {"w":1536,"h":2048,"thumb":"/images/plp/fam/lucas2-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/fam/yankees.webp": {"w":2048,"h":1536,"thumb":"/images/plp/fam/yankees-thumb.webp","thumbW":768,"thumbH":576},
-  "/images/plp/friends/alan.webp": {"w":2048,"h":1536,"thumb":"/images/plp/friends/alan-thumb.webp","thumbW":768,"thumbH":576},
-  "/images/plp/friends/bid.webp": {"w":1536,"h":2048,"thumb":"/images/plp/friends/bid-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/friends/danAlanPack.webp": {"w":1536,"h":2048,"thumb":"/images/plp/friends/danAlanPack-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/friends/dhan.webp": {"w":1616,"h":1080,"thumb":"/images/plp/friends/dhan-thumb.webp","thumbW":768,"thumbH":513},
-  "/images/plp/friends/friend1.webp": {"w":946,"h":2048,"thumb":"/images/plp/friends/friend1-thumb.webp","thumbW":355,"thumbH":768},
-  "/images/plp/friends/friend2.webp": {"w":946,"h":2048,"thumb":"/images/plp/friends/friend2-thumb.webp","thumbW":355,"thumbH":768},
-  "/images/plp/friends/hyrox.webp": {"w":1254,"h":1305,"thumb":"/images/plp/friends/hyrox-thumb.webp","thumbW":738,"thumbH":768},
-  "/images/plp/friends/montreal1.webp": {"w":2048,"h":1536,"thumb":"/images/plp/friends/montreal1-thumb.webp","thumbW":768,"thumbH":576},
-  "/images/plp/friends/montreal2.webp": {"w":2048,"h":1536,"thumb":"/images/plp/friends/montreal2-thumb.webp","thumbW":768,"thumbH":576},
-  "/images/plp/friends/montreal3.webp": {"w":2048,"h":1536,"thumb":"/images/plp/friends/montreal3-thumb.webp","thumbW":768,"thumbH":576},
-  "/images/plp/friends/montreal4.webp": {"w":2048,"h":1536,"thumb":"/images/plp/friends/montreal4-thumb.webp","thumbW":768,"thumbH":576},
-  "/images/plp/friends/phili_friends.webp": {"w":2048,"h":1536,"thumb":"/images/plp/friends/phili_friends-thumb.webp","thumbW":768,"thumbH":576},
-  "/images/plp/friends/point.webp": {"w":2048,"h":1536,"thumb":"/images/plp/friends/point-thumb.webp","thumbW":768,"thumbH":576},
-  "/images/plp/friends/pointban.webp": {"w":1536,"h":2048,"thumb":"/images/plp/friends/pointban-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/friends/vish.webp": {"w":2048,"h":1536,"thumb":"/images/plp/friends/vish-thumb.webp","thumbW":768,"thumbH":576},
-  "/images/plp/frisbee/frisbee1.webp": {"w":2048,"h":1429,"thumb":"/images/plp/frisbee/frisbee1-thumb.webp","thumbW":768,"thumbH":536},
-  "/images/plp/frisbee/frisbee11.webp": {"w":2048,"h":1542,"thumb":"/images/plp/frisbee/frisbee11-thumb.webp","thumbW":768,"thumbH":578},
-  "/images/plp/frisbee/frisbee12.webp": {"w":2048,"h":1365,"thumb":"/images/plp/frisbee/frisbee12-thumb.webp","thumbW":768,"thumbH":512},
-  "/images/plp/frisbee/frisbee13.webp": {"w":2048,"h":1365,"thumb":"/images/plp/frisbee/frisbee13-thumb.webp","thumbW":768,"thumbH":512},
-  "/images/plp/frisbee/frisbee14.webp": {"w":2048,"h":1365,"thumb":"/images/plp/frisbee/frisbee14-thumb.webp","thumbW":768,"thumbH":512},
-  "/images/plp/frisbee/frisbee2.webp": {"w":1594,"h":2048,"thumb":"/images/plp/frisbee/frisbee2-thumb.webp","thumbW":598,"thumbH":768},
-  "/images/plp/frisbee/frisbee4.webp": {"w":1337,"h":2048,"thumb":"/images/plp/frisbee/frisbee4-thumb.webp","thumbW":501,"thumbH":768},
-  "/images/plp/frisbee/frisbee5.webp": {"w":2048,"h":1454,"thumb":"/images/plp/frisbee/frisbee5-thumb.webp","thumbW":768,"thumbH":545},
-  "/images/plp/frisbee/frisbee6.webp": {"w":2048,"h":1365,"thumb":"/images/plp/frisbee/frisbee6-thumb.webp","thumbW":768,"thumbH":512},
-  "/images/plp/frisbee/frisbee7.webp": {"w":2048,"h":1488,"thumb":"/images/plp/frisbee/frisbee7-thumb.webp","thumbW":768,"thumbH":558},
-  "/images/plp/frisbee/frisbee8.webp": {"w":2048,"h":1365,"thumb":"/images/plp/frisbee/frisbee8-thumb.webp","thumbW":768,"thumbH":512},
-  "/images/plp/frisbee/frisbee9.webp": {"w":2048,"h":1392,"thumb":"/images/plp/frisbee/frisbee9-thumb.webp","thumbW":768,"thumbH":522},
-  "/images/plp/sourdough/sour1.webp": {"w":1200,"h":2048,"thumb":"/images/plp/sourdough/sour1-thumb.webp","thumbW":450,"thumbH":768},
-  "/images/plp/sourdough/sour10.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour10-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/sourdough/sour11.webp": {"w":1591,"h":2048,"thumb":"/images/plp/sourdough/sour11-thumb.webp","thumbW":597,"thumbH":768},
-  "/images/plp/sourdough/sour12.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour12-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/sourdough/sour13.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour13-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/sourdough/sour14.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour14-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/sourdough/sour15.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour15-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/sourdough/sour16.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour16-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/sourdough/sour2.webp": {"w":2048,"h":2005,"thumb":"/images/plp/sourdough/sour2-thumb.webp","thumbW":768,"thumbH":752},
-  "/images/plp/sourdough/sour3.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour3-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/sourdough/sour4.webp": {"w":2048,"h":1921,"thumb":"/images/plp/sourdough/sour4-thumb.webp","thumbW":768,"thumbH":720},
-  "/images/plp/sourdough/sour5.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour5-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/sourdough/sour6.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour6-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/sourdough/sour7.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour7-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/sourdough/sour8.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour8-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/sourdough/sour9.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour9-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/tacobell/tbell1.webp": {"w":2048,"h":1240,"thumb":"/images/plp/tacobell/tbell1-thumb.webp","thumbW":609,"thumbH":369},
-  "/images/plp/tacobell/tbell2.webp": {"w":1984,"h":2048,"thumb":"/images/plp/tacobell/tbell2-thumb.webp","thumbW":744,"thumbH":768},
-  "/images/plp/tacobell/tbell3.webp": {"w":2048,"h":1076,"thumb":"/images/plp/tacobell/tbell3-thumb.webp","thumbW":768,"thumbH":404},
-  "/images/plp/tacobell/tbell5.webp": {"w":1536,"h":2048,"thumb":"/images/plp/tacobell/tbell5-thumb.webp","thumbW":576,"thumbH":768},
-  "/images/plp/tacobell/tbell6.webp": {"w":1878,"h":2048,"thumb":"/images/plp/tacobell/tbell6-thumb.webp","thumbW":704,"thumbH":768},
+  "/images/gallery/dough.webp": {"w":1476,"h":2048,"thumb":"/images/gallery/dough-thumb.webp","thumbW":554,"thumbH":768,"mid":"/images/gallery/dough-1200.webp","midW":1200,"midH":1665},
+  "/images/gallery/frisbee.webp": {"w":2048,"h":1365,"thumb":"/images/gallery/frisbee-thumb.webp","thumbW":768,"thumbH":512,"mid":"/images/gallery/frisbee-1200.webp","midW":1200,"midH":800},
+  "/images/gallery/steak.webp": {"w":1452,"h":1972,"thumb":"/images/gallery/steak-thumb.webp","thumbW":565,"thumbH":768,"mid":"/images/gallery/steak-1200.webp","midW":1200,"midH":1630},
+  "/images/gallery/tbell.webp": {"w":1926,"h":2048,"thumb":"/images/gallery/tbell-thumb.webp","thumbW":722,"thumbH":768,"mid":"/images/gallery/tbell-1200.webp","midW":1200,"midH":1276},
+  "/images/gallery/twon.webp": {"w":2048,"h":1536,"thumb":"/images/gallery/twon-thumb.webp","thumbW":768,"thumbH":576,"mid":"/images/gallery/twon-1200.webp","midW":1200,"midH":900},
+  "/images/plp/cooking/bak1.webp": {"w":1536,"h":2048,"thumb":"/images/plp/cooking/bak1-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/cooking/bak1-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/cooking/bowl.webp": {"w":1536,"h":2048,"thumb":"/images/plp/cooking/bowl-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/cooking/bowl-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/cooking/bowl2.webp": {"w":1536,"h":2048,"thumb":"/images/plp/cooking/bowl2-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/cooking/bowl2-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/cooking/bowl3.webp": {"w":1536,"h":2048,"thumb":"/images/plp/cooking/bowl3-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/cooking/bowl3-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/cooking/food4.webp": {"w":1885,"h":2048,"thumb":"/images/plp/cooking/food4-thumb.webp","thumbW":707,"thumbH":768,"mid":"/images/plp/cooking/food4-1200.webp","midW":1200,"midH":1304},
+  "/images/plp/cooking/noodle.webp": {"w":2048,"h":2028,"thumb":"/images/plp/cooking/noodle-thumb.webp","thumbW":768,"thumbH":760,"mid":"/images/plp/cooking/noodle-1200.webp","midW":1200,"midH":1188},
+  "/images/plp/cooking/rolls.webp": {"w":2048,"h":1536,"thumb":"/images/plp/cooking/rolls-thumb.webp","thumbW":768,"thumbH":576,"mid":"/images/plp/cooking/rolls-1200.webp","midW":1200,"midH":900},
+  "/images/plp/cooking/soup.webp": {"w":1939,"h":2048,"thumb":"/images/plp/cooking/soup-thumb.webp","thumbW":727,"thumbH":768,"mid":"/images/plp/cooking/soup-1200.webp","midW":1200,"midH":1267},
+  "/images/plp/cooking/sushi.webp": {"w":1536,"h":2048,"thumb":"/images/plp/cooking/sushi-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/cooking/sushi-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/fam/DanGrampFam.webp": {"w":2048,"h":1536,"thumb":"/images/plp/fam/DanGrampFam-thumb.webp","thumbW":768,"thumbH":576,"mid":"/images/plp/fam/DanGrampFam-1200.webp","midW":1200,"midH":900},
+  "/images/plp/fam/danFamEat.webp": {"w":2048,"h":1536,"thumb":"/images/plp/fam/danFamEat-thumb.webp","thumbW":768,"thumbH":576,"mid":"/images/plp/fam/danFamEat-1200.webp","midW":1200,"midH":900},
+  "/images/plp/fam/fam12.webp": {"w":2048,"h":946,"thumb":"/images/plp/fam/fam12-thumb.webp","thumbW":768,"thumbH":355,"mid":"/images/plp/fam/fam12-1200.webp","midW":1200,"midH":554},
+  "/images/plp/fam/fam3.webp": {"w":1080,"h":1440,"thumb":"/images/plp/fam/fam3-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/fam/fam3.webp","midW":1080,"midH":1440},
+  "/images/plp/fam/fam4.webp": {"w":1200,"h":554,"thumb":"/images/plp/fam/fam4-thumb.webp","thumbW":768,"thumbH":355,"mid":"/images/plp/fam/fam4.webp","midW":1200,"midH":554},
+  "/images/plp/fam/fam5.webp": {"w":1440,"h":1080,"thumb":"/images/plp/fam/fam5-thumb.webp","thumbW":768,"thumbH":576,"mid":"/images/plp/fam/fam5-1200.webp","midW":1200,"midH":900},
+  "/images/plp/fam/fam7.webp": {"w":640,"h":480,"thumb":"/images/plp/fam/fam7-thumb.webp","thumbW":640,"thumbH":480,"mid":"/images/plp/fam/fam7.webp","midW":640,"midH":480},
+  "/images/plp/fam/fam8.webp": {"w":2048,"h":1536,"thumb":"/images/plp/fam/fam8-thumb.webp","thumbW":768,"thumbH":576,"mid":"/images/plp/fam/fam8-1200.webp","midW":1200,"midH":900},
+  "/images/plp/fam/fam9.webp": {"w":1536,"h":2048,"thumb":"/images/plp/fam/fam9-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/fam/fam9-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/fam/lucas.webp": {"w":1536,"h":2048,"thumb":"/images/plp/fam/lucas-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/fam/lucas-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/fam/lucas2.webp": {"w":1536,"h":2048,"thumb":"/images/plp/fam/lucas2-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/fam/lucas2-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/fam/yankees.webp": {"w":2048,"h":1536,"thumb":"/images/plp/fam/yankees-thumb.webp","thumbW":768,"thumbH":576,"mid":"/images/plp/fam/yankees-1200.webp","midW":1200,"midH":900},
+  "/images/plp/friends/alan.webp": {"w":2048,"h":1536,"thumb":"/images/plp/friends/alan-thumb.webp","thumbW":768,"thumbH":576,"mid":"/images/plp/friends/alan-1200.webp","midW":1200,"midH":900},
+  "/images/plp/friends/bid.webp": {"w":1536,"h":2048,"thumb":"/images/plp/friends/bid-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/friends/bid-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/friends/danAlanPack.webp": {"w":1536,"h":2048,"thumb":"/images/plp/friends/danAlanPack-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/friends/danAlanPack-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/friends/dhan.webp": {"w":1616,"h":1080,"thumb":"/images/plp/friends/dhan-thumb.webp","thumbW":768,"thumbH":513,"mid":"/images/plp/friends/dhan-1200.webp","midW":1200,"midH":802},
+  "/images/plp/friends/friend1.webp": {"w":946,"h":2048,"thumb":"/images/plp/friends/friend1-thumb.webp","thumbW":355,"thumbH":768,"mid":"/images/plp/friends/friend1.webp","midW":946,"midH":2048},
+  "/images/plp/friends/friend2.webp": {"w":946,"h":2048,"thumb":"/images/plp/friends/friend2-thumb.webp","thumbW":355,"thumbH":768,"mid":"/images/plp/friends/friend2.webp","midW":946,"midH":2048},
+  "/images/plp/friends/hyrox.webp": {"w":1254,"h":1305,"thumb":"/images/plp/friends/hyrox-thumb.webp","thumbW":738,"thumbH":768,"mid":"/images/plp/friends/hyrox-1200.webp","midW":1200,"midH":1249},
+  "/images/plp/friends/montreal1.webp": {"w":2048,"h":1536,"thumb":"/images/plp/friends/montreal1-thumb.webp","thumbW":768,"thumbH":576,"mid":"/images/plp/friends/montreal1-1200.webp","midW":1200,"midH":900},
+  "/images/plp/friends/montreal2.webp": {"w":2048,"h":1536,"thumb":"/images/plp/friends/montreal2-thumb.webp","thumbW":768,"thumbH":576,"mid":"/images/plp/friends/montreal2-1200.webp","midW":1200,"midH":900},
+  "/images/plp/friends/montreal3.webp": {"w":2048,"h":1536,"thumb":"/images/plp/friends/montreal3-thumb.webp","thumbW":768,"thumbH":576,"mid":"/images/plp/friends/montreal3-1200.webp","midW":1200,"midH":900},
+  "/images/plp/friends/montreal4.webp": {"w":2048,"h":1536,"thumb":"/images/plp/friends/montreal4-thumb.webp","thumbW":768,"thumbH":576,"mid":"/images/plp/friends/montreal4-1200.webp","midW":1200,"midH":900},
+  "/images/plp/friends/phili_friends.webp": {"w":2048,"h":1536,"thumb":"/images/plp/friends/phili_friends-thumb.webp","thumbW":768,"thumbH":576,"mid":"/images/plp/friends/phili_friends-1200.webp","midW":1200,"midH":900},
+  "/images/plp/friends/point.webp": {"w":2048,"h":1536,"thumb":"/images/plp/friends/point-thumb.webp","thumbW":768,"thumbH":576,"mid":"/images/plp/friends/point-1200.webp","midW":1200,"midH":900},
+  "/images/plp/friends/pointban.webp": {"w":1536,"h":2048,"thumb":"/images/plp/friends/pointban-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/friends/pointban-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/friends/vish.webp": {"w":2048,"h":1536,"thumb":"/images/plp/friends/vish-thumb.webp","thumbW":768,"thumbH":576,"mid":"/images/plp/friends/vish-1200.webp","midW":1200,"midH":900},
+  "/images/plp/frisbee/frisbee1.webp": {"w":2048,"h":1429,"thumb":"/images/plp/frisbee/frisbee1-thumb.webp","thumbW":768,"thumbH":536,"mid":"/images/plp/frisbee/frisbee1-1200.webp","midW":1200,"midH":837},
+  "/images/plp/frisbee/frisbee11.webp": {"w":2048,"h":1542,"thumb":"/images/plp/frisbee/frisbee11-thumb.webp","thumbW":768,"thumbH":578,"mid":"/images/plp/frisbee/frisbee11-1200.webp","midW":1200,"midH":904},
+  "/images/plp/frisbee/frisbee12.webp": {"w":2048,"h":1365,"thumb":"/images/plp/frisbee/frisbee12-thumb.webp","thumbW":768,"thumbH":512,"mid":"/images/plp/frisbee/frisbee12-1200.webp","midW":1200,"midH":800},
+  "/images/plp/frisbee/frisbee13.webp": {"w":2048,"h":1365,"thumb":"/images/plp/frisbee/frisbee13-thumb.webp","thumbW":768,"thumbH":512,"mid":"/images/plp/frisbee/frisbee13-1200.webp","midW":1200,"midH":800},
+  "/images/plp/frisbee/frisbee14.webp": {"w":2048,"h":1365,"thumb":"/images/plp/frisbee/frisbee14-thumb.webp","thumbW":768,"thumbH":512,"mid":"/images/plp/frisbee/frisbee14-1200.webp","midW":1200,"midH":800},
+  "/images/plp/frisbee/frisbee2.webp": {"w":1594,"h":2048,"thumb":"/images/plp/frisbee/frisbee2-thumb.webp","thumbW":598,"thumbH":768,"mid":"/images/plp/frisbee/frisbee2-1200.webp","midW":1200,"midH":1542},
+  "/images/plp/frisbee/frisbee4.webp": {"w":1337,"h":2048,"thumb":"/images/plp/frisbee/frisbee4-thumb.webp","thumbW":501,"thumbH":768,"mid":"/images/plp/frisbee/frisbee4-1200.webp","midW":1200,"midH":1838},
+  "/images/plp/frisbee/frisbee5.webp": {"w":2048,"h":1454,"thumb":"/images/plp/frisbee/frisbee5-thumb.webp","thumbW":768,"thumbH":545,"mid":"/images/plp/frisbee/frisbee5-1200.webp","midW":1200,"midH":852},
+  "/images/plp/frisbee/frisbee6.webp": {"w":2048,"h":1365,"thumb":"/images/plp/frisbee/frisbee6-thumb.webp","thumbW":768,"thumbH":512,"mid":"/images/plp/frisbee/frisbee6-1200.webp","midW":1200,"midH":800},
+  "/images/plp/frisbee/frisbee7.webp": {"w":2048,"h":1488,"thumb":"/images/plp/frisbee/frisbee7-thumb.webp","thumbW":768,"thumbH":558,"mid":"/images/plp/frisbee/frisbee7-1200.webp","midW":1200,"midH":872},
+  "/images/plp/frisbee/frisbee8.webp": {"w":2048,"h":1365,"thumb":"/images/plp/frisbee/frisbee8-thumb.webp","thumbW":768,"thumbH":512,"mid":"/images/plp/frisbee/frisbee8-1200.webp","midW":1200,"midH":800},
+  "/images/plp/frisbee/frisbee9.webp": {"w":2048,"h":1392,"thumb":"/images/plp/frisbee/frisbee9-thumb.webp","thumbW":768,"thumbH":522,"mid":"/images/plp/frisbee/frisbee9-1200.webp","midW":1200,"midH":816},
+  "/images/plp/sourdough/sour1.webp": {"w":1200,"h":2048,"thumb":"/images/plp/sourdough/sour1-thumb.webp","thumbW":450,"thumbH":768,"mid":"/images/plp/sourdough/sour1.webp","midW":1200,"midH":2048},
+  "/images/plp/sourdough/sour10.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour10-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/sourdough/sour10-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/sourdough/sour11.webp": {"w":1591,"h":2048,"thumb":"/images/plp/sourdough/sour11-thumb.webp","thumbW":597,"thumbH":768,"mid":"/images/plp/sourdough/sour11-1200.webp","midW":1200,"midH":1545},
+  "/images/plp/sourdough/sour12.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour12-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/sourdough/sour12-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/sourdough/sour13.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour13-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/sourdough/sour13-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/sourdough/sour14.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour14-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/sourdough/sour14-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/sourdough/sour15.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour15-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/sourdough/sour15-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/sourdough/sour16.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour16-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/sourdough/sour16-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/sourdough/sour2.webp": {"w":2048,"h":2005,"thumb":"/images/plp/sourdough/sour2-thumb.webp","thumbW":768,"thumbH":752,"mid":"/images/plp/sourdough/sour2-1200.webp","midW":1200,"midH":1175},
+  "/images/plp/sourdough/sour3.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour3-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/sourdough/sour3-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/sourdough/sour4.webp": {"w":2048,"h":1921,"thumb":"/images/plp/sourdough/sour4-thumb.webp","thumbW":768,"thumbH":720,"mid":"/images/plp/sourdough/sour4-1200.webp","midW":1200,"midH":1126},
+  "/images/plp/sourdough/sour5.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour5-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/sourdough/sour5-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/sourdough/sour6.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour6-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/sourdough/sour6-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/sourdough/sour7.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour7-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/sourdough/sour7-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/sourdough/sour8.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour8-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/sourdough/sour8-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/sourdough/sour9.webp": {"w":1536,"h":2048,"thumb":"/images/plp/sourdough/sour9-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/sourdough/sour9-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/tacobell/tbell1.webp": {"w":2048,"h":1240,"thumb":"/images/plp/tacobell/tbell1-thumb.webp","thumbW":609,"thumbH":369,"mid":"/images/plp/tacobell/tbell1-1200.webp","midW":1200,"midH":727},
+  "/images/plp/tacobell/tbell2.webp": {"w":1984,"h":2048,"thumb":"/images/plp/tacobell/tbell2-thumb.webp","thumbW":744,"thumbH":768,"mid":"/images/plp/tacobell/tbell2-1200.webp","midW":1200,"midH":1239},
+  "/images/plp/tacobell/tbell3.webp": {"w":2048,"h":1076,"thumb":"/images/plp/tacobell/tbell3-thumb.webp","thumbW":768,"thumbH":404,"mid":"/images/plp/tacobell/tbell3-1200.webp","midW":1200,"midH":630},
+  "/images/plp/tacobell/tbell5.webp": {"w":1536,"h":2048,"thumb":"/images/plp/tacobell/tbell5-thumb.webp","thumbW":576,"thumbH":768,"mid":"/images/plp/tacobell/tbell5-1200.webp","midW":1200,"midH":1600},
+  "/images/plp/tacobell/tbell6.webp": {"w":1878,"h":2048,"thumb":"/images/plp/tacobell/tbell6-thumb.webp","thumbW":704,"thumbH":768,"mid":"/images/plp/tacobell/tbell6-1200.webp","midW":1200,"midH":1309},
 };
 
 /**
- * Build responsive <img> props for a grid image. Defaults `src` to the small
- * thumbnail and offers the full image as a larger srcSet candidate, so grids load
- * tiny images while high-DPR / large slots can still upgrade. Falls back to the
- * original src for any image not in the manifest.
+ * Build responsive <img> props for a grid image. The srcSet offers thumbnail,
+ * mid and full variants (ascending width) so each slot downloads the smallest
+ * file that still covers its CSS width x DPR; `sizes` must therefore describe
+ * the slot's real layout width, or the browser over- or under-fetches.
+ *
+ * `fallback` picks the plain `src` (used by crawlers and as the no-srcset
+ * default): the thumbnail for grid tiles, `"mid"` for a lead image that should
+ * never look soft. Falls back to the original src for any image not in the manifest.
  */
-export function responsive(src: string, sizes: string) {
+export function responsive(
+  src: string,
+  sizes: string,
+  fallback: "thumb" | "mid" = "thumb",
+) {
   const m = imageManifest[src];
   if (!m) return { src, sizes };
-  return {
-    src: m.thumb,
-    srcSet: `${m.thumb} ${m.thumbW}w, ${src} ${m.w}w`,
-    sizes,
-  };
+
+  // Skip any candidate no wider than the previous one — a narrow original makes
+  // thumb, mid and full collapse onto the same width, and duplicate width
+  // descriptors are invalid in srcset.
+  const candidates: string[] = [];
+  let widest = 0;
+  for (const [url, width] of [
+    [m.thumb, m.thumbW],
+    [m.mid, m.midW],
+    [src, m.w],
+  ] as const) {
+    if (width <= widest) continue;
+    candidates.push(`${url} ${width}w`);
+    widest = width;
+  }
+
+  return { src: m[fallback], srcSet: candidates.join(", "), sizes };
 }
