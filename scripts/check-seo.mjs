@@ -182,9 +182,9 @@ const aboutPage = [
 if (!aboutPage) {
   problem(path.join(OUT, "about.html"), "missing");
 } else {
-  // The At-a-glance paragraph itself, not the page around it: the lede already
-  // says "The New York Times" and the GitHub link label says "snicub", so a
-  // page-wide substring check passes with the paragraph gone.
+  // The At-a-glance paragraph itself, not the page around it: the lede and
+  // masthead already say "The New York Times" and "Daniel Han", so a page-wide
+  // substring check passes with the paragraph gone.
   const html = readFileSync(aboutPage, "utf8");
   const glance = html.match(
     /<(\w+)\b[^>]*\sclass="[^"]*\babout__glance\b[^"]*"[^>]*>([\s\S]*?)<\/\1>/,
@@ -194,8 +194,8 @@ if (!aboutPage) {
   } else {
     const text = visibleText(glance);
     for (const needle of [
+      "Daniel Han",
       "The New York Times",
-      "snicub",
       "September 2026",
       "New York City",
     ])

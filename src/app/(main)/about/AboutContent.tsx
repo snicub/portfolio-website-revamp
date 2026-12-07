@@ -39,12 +39,11 @@ const majors = Object.values(school.majors)
   .join(" and ");
 
 const GLANCE = [
-  `I'm ${IDENTITY.fullName} — ${IDENTITY.nickname}, or ${IDENTITY.handle} online.`,
+  `I'm ${IDENTITY.fullName} — ${IDENTITY.nickname}.`,
   `I'm a ${lower(current.position)} on the ${IDENTITY.team} team at ${current.title}, where I started in ${current.date.split(" - ")[0]}.`,
   `I work in ${IDENTITY.workCity} and live in ${IDENTITY.homeRegion}.`,
   `Before that I was a ${lower(previous.position)} at ${previous.title} from ${range(previous.date)}, and I interned at ${internship.title} in ${internship.date.match(/\d{4}/)?.[0]}.`,
   `I studied ${majors} at ${school.title} from ${range(school.date)}.`,
-  `${IDENTITY.domain} is my personal site.`,
 ].join(" ");
 
 // The handle is the visible label; the URLs are shared with the JSON-LD so
