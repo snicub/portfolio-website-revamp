@@ -502,7 +502,7 @@ html[data-modal="open"] .grain {
    inside is a fixed 44px box scaled down at rest, so scaling never shifts the
    centre and no margin has to be re-animated alongside it. */
 /* ---- Pointer -----------------------------------------------------------
-   The dot is the pointer and never lags; the ring trails it. Both use
+   Dot and ring both sit exactly on the pointer; neither trails. Both use
    `difference` blending so they stay visible on paper and on photographs
    alike, which a single ink-coloured ring did not.                        */
 
@@ -517,14 +517,11 @@ html[data-modal="open"] .grain {
   mix-blend-mode: difference;
 }
 
-/* The dot is positioned with `translate` and scaled with `transform`, on
+/* Both are positioned with `translate` and scaled with `transform`, on
    purpose — see the note in CustomCursor.tsx. Both are promoted here. */
-.cursor-dot {
-  will-change: translate, transform;
-}
-
+.cursor-dot,
 .cursor-ring {
-  will-change: transform;
+  will-change: translate, transform;
 }
 
 .cursor-dot {
