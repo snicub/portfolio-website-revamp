@@ -1,6 +1,6 @@
 "use client";
 
-import { animate, createAnimatable, spring, utils } from "animejs";
+import { animate, spring, utils } from "animejs";
 import { useEffect, useRef } from "react";
 import { DUR, EASE, SPRING, motionEnabled } from "@/lib/motion";
 
@@ -11,24 +11,23 @@ const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 const RING_REST = 0.66;
 
 /**
- * Two parts, because one element can't do both jobs well:
- *
- *   • the dot is the actual pointer — written straight to the element on
- *     every mousemove so it never lags behind where you are pointing;
- *   • the ring is the flourish — an anime.js Animatable, so it eases in behind
- *     the dot and the engine owns the frame loop.
+ * Two parts, the dot and the ring, and both are written straight to their
+ * elements on every mousemove so neither lags behind where you are pointing.
+ * The ring used to ease in behind the dot over 300ms; any trail on a
+ * replacement pointer reads as input lag, so the springs are kept for what the
+ * ring does on hover and press, never for where it is.
  *
  * Both blend with `difference`, so a white cursor reads black on paper and
  * white over a dark photograph. An ink-coloured cursor disappears over half
  * the images on this site.
  *
- * The dot's position goes to the standalone `translate` property, NOT to
+ * Position goes to the standalone `translate` property, NOT to
  * `transform`. anime.js owns `transform` on any element it animates: it keeps
  * a cache of that element's transform components and rewrites the whole
  * `transform` string from the cache on every frame. So a hand-written
  * `style.transform` and an in-flight `scale` tween are two authors fighting
  * over one property, and anime's write — which lands after the mousemove, in
- * the frame callback — wins. The dot would pin to wherever it was when the
+ * the frame callback — wins. The cursor would pin to wherever it was when the
  * hover started and stay there for the length of the spring, which on a page
  * of links restarts continuously. `translate` is a separate property that the
  * browser applies before `transform`, so the two authors never collide.
@@ -51,16 +50,11 @@ export default function CustomCursor() {
 
     document.documentElement.classList.add("has-custom-cursor");
 
-    // Seed the resting scale through anime rather than CSS. The Animatable
-    // below composes `transform` from anime's own cache, so a `scale()` that
-    // only ever existed in the stylesheet is dropped the first time the ring
-    // moves — it would snap to full size on the first mousemove.
+    // Seed the resting scale through anime rather than CSS. anime composes
+    // `transform` from its own cache, so a `scale()` that only ever existed in
+    // the stylesheet is dropped by the first hover spring and the ring would
+    // snap to full size.
     utils.set(ring, { scale: RING_REST });
-
-    const trail = createAnimatable(ring, {
-      x: { duration: 300, ease: EASE.out },
-      y: { duration: 300, ease: EASE.out },
-    });
 
     let shown = false;
     let hovering = false;
@@ -98,9 +92,9 @@ export default function CustomCursor() {
     };
 
     const onMove = (e: MouseEvent) => {
-      dot.style.translate = `${e.clientX}px ${e.clientY}px`;
-      trail.x(e.clientX);
-      trail.y(e.clientY);
+      const at = `${e.clientX}px ${e.clientY}px`;
+      dot.style.translate = at;
+      ring.style.translate = at;
 
       // Hover is derived here rather than from mouseout, so it is
       // self-healing: a link that is removed, replaced by a view transition,
@@ -146,7 +140,7 @@ export default function CustomCursor() {
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("mouseup", onUp);
       document.removeEventListener("mouseleave", onLeaveWindow);
-      trail.revert();
+      utils.remove([dot, ring, label]);
     };
   }, []);
 
